@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Game Day Sports — Demo Shop</title>
+
+<!-- ======================= CSS ======================= -->
+<style>
+  /* ---------- Colours and basic setup ---------- */
+  :root {
+    --navy: #0a1128;
+    --navy-2: #121a3a;
+    --navy-3: #1b2550;
+    --line: #2a3566;
+    --white: #f5f7ff;
+    --muted: #9aa5cf;
+    --lime: #c6ff3d;
+    --lime-dark: #a8e010;
+    --red: #ff4d5e;
+    --gold: #ffc53d;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: "Trebuchet MS", "Segoe UI", Arial, sans-serif;
+    background: var(--navy);
+    color: var(--white);
+    line-height: 1.5;
+  }
+
+  button, input, select { font-family: inherit; font-size: 1rem; }
+
+  .container { width: min(1140px, 92%); margin: 0 auto; }
+
+  h1, h2, h3 { text-transform: uppercase; font-style: italic; letter-spacing: 0.5px; }
+
+  /* ---------- Demo strip ---------- */
+  .demo-strip {
+    background: var(--lime);
+    color: var(--navy);
+    text-align: center;
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 6px 10px;
+  }
+
+  /* ---------- Header ---------- */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(10, 17, 40, 0.95);
+    border-bottom: 2px solid var(--lime);
+  }
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 0;
+  }
+  .logo {
+    color: var(--white);
+    text-decoration: none;
+    font-size: 1.3rem;
+    font-weight: 900;
+    font-style: italic;
+    text-transform: uppercase;
+  }
+  .logo span { color: var(--lime); }
+
+  .menu { display: flex; gap: 20px; list-style: none; }
+  .menu a { color: var(--muted); text-decoration: none; font-weight: 700; text-transform: uppercase; font-size: 0.85rem; }
+  .menu a:hover { color: var(--lime); }
+
+  .nav-buttons { display: flex; gap: 8px; }
+  .pill {
+    background: var(--navy-3);
+    color: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 8px 14px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .pill b {
+    background: var(--lime);
+    color: var(--navy);
+    border-radius: 999px;
+    padding: 1px 8px;
+    margin-left: 4px;
+    font-size: 0.85rem;
+  }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    padding: 60px 0;
+    background:
+      linear-gradient(115deg, var(--navy) 55%, transparent 55%),
+      repeating-linear-gradient(115deg, var(--navy-3) 0 26px, var(--navy-2) 26px 52px);
+  }
+  .hero-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 24px; align-items: center; }
+  .tag {
+    display: inline-block;
+    background: var(--red);
+    color: #fff;
+    font-weight: 800;
+    font-size: 0.8rem;
+    padding: 4px 12px;
+    border-radius: 4px;
+    transform: skewX(-10deg);
+  }
+  .hero h1 { font-size: clamp(2.3rem, 9vw, 4.6rem); line-height: 1; margin: 14px 0; font-weight: 900; }
+  .hero h1 span { color: var(--lime); }
+  .hero p { color: var(--muted); max-width: 460px; margin-bottom: 20px; }
+
+  .timer { display: flex; gap: 10px; margin-bottom: 22px; }
+  .timer div {
+    background: var(--navy-3);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 8px 0;
+    width: 68px;
+    text-align: center;
+  }
+  .timer b { display: block; font-size: 1.5rem; color: var(--lime); }
+  .timer small { color: var(--muted); font-size: 0.7rem; text-transform: uppercase; }
+
+  .hero-art { font-size: clamp(5rem, 18vw, 9rem); text-align: center; animation: float 3s ease-in-out infinite; }
+  @keyframes float {
+    0%, 100% { transform: translateY(0) rotate(-6deg); }
+    50%      { transform: translateY(-16px) rotate(6deg); }
+  }
+
+  .btn {
+    display: inline-block;
+    background: var(--lime);
+    color: var(--navy);
+    border: none;
+    border-radius: 8px;
+    padding: 12px 24px;
+    font-weight: 800;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 0.15s, background 0.15s;
+  }
+  .btn:hover { background: var(--lime-dark); transform: translateY(-2px); }
+  .btn.small { padding: 8px 14px; font-size: 0.85rem; }
+  .btn.full { width: 100%; }
+  .btn.outline { background: transparent; color: var(--white); border: 1px solid var(--line); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+  /* ---------- Sections ---------- */
+  section { padding: 44px 0; }
+  .title { font-size: clamp(1.5rem, 5vw, 2.1rem); font-weight: 900; margin-bottom: 18px; }
+  .title span { color: var(--lime); }
+
+  /* ---------- Shop by sport ---------- */
+  .sports { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
+  .sport {
+    background: var(--navy-2);
+    border: 2px solid var(--line);
+    border-radius: 14px;
+    padding: 16px 6px;
+    text-align: center;
+    color: var(--white);
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.15s, border-color 0.15s;
+  }
+  .sport:hover { transform: translateY(-4px); }
+  .sport.active { border-color: var(--lime); background: var(--navy-3); }
+  .sport .emoji { display: block; font-size: 2rem; }
+
+  /* ---------- Toolbar ---------- */
+  .toolbar { display: grid; grid-template-columns: 1fr 220px; gap: 10px; margin: 22px 0; }
+  .toolbar input, .toolbar select {
+    width: 100%;
+    background: var(--navy-2);
+    color: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 11px 14px;
+  }
+  .result-count { color: var(--muted); font-size: 0.9rem; margin-bottom: 12px; }
+
+  /* ---------- Product cards ---------- */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; }
+
+  .card {
+    position: relative;
+    background: var(--navy-2);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+  .card:hover { transform: translateY(-5px); border-color: var(--lime); }
+
+  .card-pic {
+    height: 150px;
+    display: grid;
+    place-items: center;
+    font-size: 4.2rem;
+    background: radial-gradient(circle, var(--navy-3), var(--navy-2));
+    cursor: pointer;
+  }
+  .sale {
+    position: absolute;
+    top: 10px; left: 10px;
+    background: var(--red);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 4px;
+  }
+  .wish {
+    position: absolute;
+    top: 8px; right: 8px;
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: var(--navy);
+    color: var(--muted);
+    font-size: 1.1rem;
+    cursor: pointer;
+  }
+  .wish.on { color: var(--red); border-color: var(--red); }
+
+  .card-body { padding: 14px; display: flex; flex-direction: column; gap: 5px; flex: 1; }
+  .card-sport { color: var(--lime); font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; }
+  .card-name { font-weight: 700; font-size: 1.05rem; cursor: pointer; }
+  .stars { color: var(--gold); font-size: 0.9rem; }
+  .stars span { color: var(--muted); }
+  .card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 8px; }
+  .price { font-size: 1.2rem; font-weight: 900; }
+  .mrp { color: var(--muted); text-decoration: line-through; font-size: 0.85rem; font-weight: 400; margin-left: 6px; }
+
+  .empty { grid-column: 1 / -1; text-align: center; color: var(--muted); padding: 36px 0; }
+
+  /* ---------- Promise strip ---------- */
+  .promises { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .promise { background: var(--navy-2); border-radius: 12px; padding: 16px; border-top: 3px solid var(--lime); }
+  .promise p { color: var(--muted); font-size: 0.9rem; }
+
+  footer { border-top: 1px solid var(--line); text-align: center; color: var(--muted); padding: 24px 0; font-size: 0.9rem; }
+
+  /* ---------- Dark background behind panels ---------- */
+  .shade {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    background: rgba(0, 0, 0, 0.65);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+  }
+  .shade.show { opacity: 1; pointer-events: auto; }
+
+  /* ---------- Product details box ---------- */
+  .details {
+    position: fixed;
+    top: 50%; left: 50%;
+    z-index: 50;
+    width: min(440px, 92%);
+    max-height: 90vh;
+    overflow-y: auto;
+    background: var(--navy-2);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 22px;
+    transform: translate(-50%, -50%) scale(0.92);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+  }
+  .details.show { opacity: 1; pointer-events: auto; transform: translate(-50%, -50%) scale(1); }
+  .details-pic { font-size: 5rem; text-align: center; background: var(--navy-3); border-radius: 14px; padding: 14px 0; }
+  .details h3 { margin-top: 14px; font-size: 1.3rem; }
+  .details p { color: var(--muted); margin: 8px 0 12px; }
+  .label { font-size: 0.8rem; font-weight: 800; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .sizes { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .size {
+    min-width: 46px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--navy);
+    color: var(--white);
+    cursor: pointer;
+    font-weight: 700;
+  }
+  .size.on { background: var(--lime); color: var(--navy); border-color: var(--lime); }
+  .details-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .close {
+    position: absolute;
+    top: 10px; right: 12px;
+    background: none;
+    border: none;
+    color: var(--white);
+    font-size: 1.5rem;
+    cursor: pointer;
+  }
+
+  /* ---------- Cart drawer ---------- */
+  .cart {
+    position: fixed;
+    top: 0; right: 0; bottom: 0;
+    z-index: 40;
+    width: min(410px, 100%);
+    background: var(--navy-2);
+    border-left: 2px solid var(--lime);
+    display: flex;
+    flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.3s;
+  }
+  .cart.show { transform: none; }
+  .cart-head { position: relative; padding: 16px 18px; border-bottom: 1px solid var(--line); }
+
+  .delivery { padding: 12px 18px; border-bottom: 1px solid var(--line); font-size: 0.85rem; color: var(--muted); }
+  .bar { height: 8px; background: var(--navy); border-radius: 999px; margin-top: 6px; overflow: hidden; }
+  .bar div { height: 100%; width: 0; background: var(--lime); transition: width 0.3s; }
+
+  .cart-list { flex: 1; overflow-y: auto; padding: 4px 18px; }
+  .line {
+    display: grid;
+    grid-template-columns: 46px 1fr auto;
+    gap: 12px;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .line .pic { font-size: 1.7rem; background: var(--navy-3); border-radius: 10px; width: 46px; height: 46px; display: grid; place-items: center; }
+  .line small { color: var(--muted); }
+  .qty { display: flex; align-items: center; gap: 8px; }
+  .qty button {
+    width: 28px; height: 28px;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    background: var(--navy);
+    color: var(--white);
+    cursor: pointer;
+  }
+
+  .cart-foot { padding: 14px 18px 18px; border-top: 1px solid var(--line); }
+  .coupon { display: flex; gap: 8px; }
+  .coupon input {
+    flex: 1;
+    min-width: 0;
+    background: var(--navy);
+    color: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 9px 12px;
+    text-transform: uppercase;
+  }
+  .coupon-msg { font-size: 0.8rem; min-height: 1.5em; margin: 4px 0; }
+  .sum { display: flex; justify-content: space-between; color: var(--muted); font-size: 0.9rem; }
+  .sum.total { color: var(--white); font-size: 1.2rem; font-weight: 900; margin: 6px 0 12px; }
+  .note { text-align: center; color: var(--muted); font-size: 0.75rem; margin-top: 8px; }
+
+  /* ---------- Order placed box ---------- */
+  .done {
+    position: fixed;
+    top: 50%; left: 50%;
+    z-index: 60;
+    width: min(360px, 90%);
+    background: var(--navy-2);
+    border: 2px solid var(--lime);
+    border-radius: 18px;
+    padding: 26px;
+    text-align: center;
+    transform: translate(-50%, -50%) scale(0.92);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+  }
+  .done.show { opacity: 1; pointer-events: auto; transform: translate(-50%, -50%) scale(1); }
+  .done .cup { font-size: 3.4rem; }
+  .done p { color: var(--muted); margin: 8px 0 16px; }
+
+  /* ---------- Small message at the bottom ---------- */
+  .toast {
+    position: fixed;
+    bottom: 20px; left: 50%;
+    z-index: 70;
+    max-width: 90%;
+    background: var(--lime);
+    color: var(--navy);
+    font-weight: 800;
+    padding: 10px 18px;
+    border-radius: 8px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transform: translate(-50%, 90px);
+    transition: transform 0.3s;
+  }
+  .toast.show { transform: translate(-50%, 0); }
+
+  /* ---------- Mobile layout ---------- */
+  @media (max-width: 700px) {
+    .menu { display: none; }
+    .logo { font-size: 1.05rem; white-space: nowrap; }
+    .pill { padding: 7px 10px; }
+    .hero { padding: 36px 0; background: var(--navy); }
+    .hero-grid { grid-template-columns: 1fr; text-align: center; }
+    .hero-art { order: -1; }
+    .hero p { margin-left: auto; margin-right: auto; }
+    .timer { justify-content: center; }
+    .sports { grid-template-columns: repeat(3, 1fr); }
+    .toolbar { grid-template-columns: 1fr; }
+    .grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .card-pic { height: 110px; font-size: 3.2rem; }
+    .card-foot { flex-direction: column; align-items: stretch; }
+  }
+</style>
+</head>
+
+<!-- ======================= HTML ======================= -->
+<body>
+
+  <div class="demo-strip">Student demo project — not a real shop. No orders or payments are taken.</div>
+
+  <!-- Header -->
+  <header>
+    <div class="container nav">
+      <a href="#home" class="logo">Game<span>Day</span> Sports</a>
+      <ul class="menu">
+        <li><a href="#sports">Sports</a></li>
+        <li><a href="#shop">Shop</a></li>
+        <li><a href="#why">Why us</a></li>
+      </ul>
+      <div class="nav-buttons">
+        <button class="pill" id="wishBtn" aria-label="Wishlist">♥ <b id="wishCount">0</b></button>
+        <button class="pill" id="cartBtn">🛒 <b id="cartCount">0</b></button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero" id="home">
+    <div class="container hero-grid">
+      <div>
+        <span class="tag">SEASON SALE — UP TO 30% OFF</span>
+        <h1>Gear up.<br><span>Play hard.</span></h1>
+        <p>Cricket, football, badminton, running and fitness gear for every level. Use code <b>PLAY10</b> for an extra 10% off.</p>
+        <div class="timer" aria-label="Sale ends in">
+          <div><b id="hours">00</b><small>Hours</small></div>
+          <div><b id="minutes">00</b><small>Mins</small></div>
+          <div><b id="seconds">00</b><small>Secs</small></div>
+        </div>
+        <a href="#shop" class="btn">Shop the sale</a>
+      </div>
+      <div class="hero-art">🏆</div>
+    </div>
+  </section>
+
+  <!-- Shop by sport -->
+  <section id="sports">
+    <div class="container">
+      <h2 class="title">Shop by <span>sport</span></h2>
+      <div class="sports" id="sportTiles"><!-- Sport tiles are added by JavaScript --></div>
+    </div>
+  </section>
+
+  <!-- Products -->
+  <section id="shop" style="padding-top: 0;">
+    <div class="container">
+      <h2 class="title">Top <span>gear</span></h2>
+      <div class="toolbar">
+        <input type="search" id="searchBox" placeholder="Search bats, shoes, rackets..." aria-label="Search products">
+        <select id="sortBox" aria-label="Sort products">
+          <option value="featured">Sort: Featured</option>
+          <option value="low">Price: Low to High</option>
+          <option value="high">Price: High to Low</option>
+          <option value="rating">Top Rated</option>
+          <option value="discount">Biggest Discount</option>
+        </select>
+      </div>
+      <div class="result-count" id="resultCount"></div>
+      <div class="grid" id="productGrid"><!-- Product cards are added by JavaScript --></div>
+    </div>
+  </section>
+
+  <!-- Why us -->
+  <section id="why">
+    <div class="container">
+      <h2 class="title">Why <span>Game Day</span></h2>
+      <div class="promises">
+        <div class="promise"><b>🚚 Free delivery</b><p>On all orders above ₹1,999.</p></div>
+        <div class="promise"><b>✅ Quality checked</b><p>Every product is tested before it ships.</p></div>
+        <div class="promise"><b>🔁 15 day returns</b><p>Wrong size? Exchange it easily.</p></div>
+        <div class="promise"><b>🏅 Expert advice</b><p>Help choosing the right gear for your game.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>Game Day Sports — demo sports shop made with HTML, CSS and JavaScript</footer>
+
+  <!-- Panels that open on top of the page -->
+  <div class="shade" id="shade"></div>
+
+  <!-- Product details -->
+  <div class="details" id="details">
+    <button class="close" id="closeDetails" aria-label="Close">×</button>
+    <div class="details-pic" id="dPic"></div>
+    <h3 id="dName"></h3>
+    <div class="stars" id="dStars"></div>
+    <p id="dText"></p>
+    <div id="dSizeArea">
+      <div class="label">Choose size</div>
+      <div class="sizes" id="dSizes"></div>
+    </div>
+    <div class="details-foot">
+      <div class="price" id="dPrice"></div>
+      <button class="btn" id="dAdd">Add to cart</button>
+    </div>
+  </div>
+
+  <!-- Cart -->
+  <aside class="cart" id="cart" aria-label="Shopping cart">
+    <div class="cart-head">
+      <h3>Your cart</h3>
+      <button class="close" id="closeCart" aria-label="Close cart">×</button>
+    </div>
+    <div class="delivery">
+      <span id="deliveryText"></span>
+      <div class="bar"><div id="deliveryBar"></div></div>
+    </div>
+    <div class="cart-list" id="cartList"></div>
+    <div class="cart-foot">
+      <div class="coupon">
+        <input id="couponBox" placeholder="Coupon code" aria-label="Coupon code">
+        <button class="btn small outline" id="couponBtn">Apply</button>
+      </div>
+      <div class="coupon-msg" id="couponMsg"></div>
+      <div class="sum"><span>Subtotal</span><span id="sumSubtotal">₹0</span></div>
+      <div class="sum"><span>Discount</span><span id="sumDiscount">− ₹0</span></div>
+      <div class="sum"><span>Delivery</span><span id="sumDelivery">₹0</span></div>
+      <div class="sum total"><span>Total</span><span id="sumTotal">₹0</span></div>
+      <button class="btn full" id="orderBtn">Place demo order</button>
+      <div class="note">Demo only. Nothing is charged.</div>
+    </div>
+  </aside>
+
+  <!-- Order placed -->
+  <div class="done" id="done">
+    <div class="cup">🏆</div>
+    <h3>Demo order placed!</h3>
+    <p id="doneText"></p>
+    <button class="btn" id="closeDone">Keep shopping</button>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<!-- ======================= JAVASCRIPT ======================= -->
+<script>
+  /* ---------- 1. Shop data ---------- */
+  const sports = [
+    { name: "All",       emoji: "🏅" },
+    { name: "Cricket",   emoji: "🏏" },
+    { name: "Football",  emoji: "⚽" },
+    { name: "Badminton", emoji: "🏸" },
+    { name: "Running",   emoji: "🏃" },
+    { name: "Fitness",   emoji: "🏋️" }
+  ];
+
+  const shoeSizes = ["6", "7", "8", "9", "10"];
+  const clothSizes = ["S", "M", "L", "XL"];
+
+  // sizes: [] means the product has no size choice
+  const products = [
+    { id: 1,  name: "English Willow Bat",   sport: "Cricket",   price: 3499, mrp: 4999, rating: 4.7, emoji: "🏏", sizes: [],         text: "Light pick-up bat with a thick edge for powerful shots." },
+    { id: 2,  name: "Leather Cricket Ball", sport: "Cricket",   price: 399,  mrp: 499,  rating: 4.4, emoji: "🔴", sizes: [],         text: "Four-piece leather ball, hand stitched for match play." },
+    { id: 3,  name: "Batting Gloves",       sport: "Cricket",   price: 899,  mrp: 899,  rating: 4.2, emoji: "🧤", sizes: clothSizes, text: "Padded gloves with soft leather palms for a firm grip." },
+    { id: 4,  name: "Match Football",       sport: "Football",  price: 799,  mrp: 1099, rating: 4.6, emoji: "⚽", sizes: [],         text: "Size 5 ball with a textured cover for better control." },
+    { id: 5,  name: "Football Boots",       sport: "Football",  price: 2299, mrp: 2999, rating: 4.5, emoji: "👟", sizes: shoeSizes,  text: "Moulded studs for firm ground and a snug, light fit." },
+    { id: 6,  name: "Team Jersey",          sport: "Football",  price: 599,  mrp: 799,  rating: 4.3, emoji: "👕", sizes: clothSizes, text: "Breathable quick-dry fabric that keeps you cool." },
+    { id: 7,  name: "Goalkeeper Gloves",    sport: "Football",  price: 699,  mrp: 699,  rating: 4.1, emoji: "🧤", sizes: clothSizes, text: "Latex palms and finger support for safe catches." },
+    { id: 8,  name: "Carbon Racket",        sport: "Badminton", price: 1899, mrp: 2499, rating: 4.6, emoji: "🏸", sizes: [],         text: "Lightweight carbon frame for fast smashes." },
+    { id: 9,  name: "Feather Shuttles x6",  sport: "Badminton", price: 349,  mrp: 349,  rating: 4.0, emoji: "🪶", sizes: [],         text: "Tube of six shuttles with a steady, true flight." },
+    { id: 10, name: "Running Shoes",        sport: "Running",   price: 2799, mrp: 3999, rating: 4.8, emoji: "👟", sizes: shoeSizes,  text: "Cushioned sole and breathable mesh for long runs." },
+    { id: 11, name: "Running Shorts",       sport: "Running",   price: 499,  mrp: 649,  rating: 4.2, emoji: "🩳", sizes: clothSizes, text: "Light shorts with a zip pocket for your keys." },
+    { id: 12, name: "Sports Bottle",        sport: "Running",   price: 249,  mrp: 249,  rating: 4.4, emoji: "🥤", sizes: [],         text: "750 ml leak-proof bottle with an easy sip cap." },
+    { id: 13, name: "Dumbbell Pair 5 kg",   sport: "Fitness",   price: 1299, mrp: 1599, rating: 4.5, emoji: "🏋️", sizes: [],         text: "Rubber-coated dumbbells that are kind to your floor." },
+    { id: 14, name: "Yoga Mat",             sport: "Fitness",   price: 599,  mrp: 899,  rating: 4.6, emoji: "🧘", sizes: [],         text: "6 mm anti-slip mat with a carry strap." },
+    { id: 15, name: "Skipping Rope",        sport: "Fitness",   price: 199,  mrp: 299,  rating: 4.3, emoji: "➰", sizes: [],         text: "Adjustable speed rope with smooth bearings." },
+    { id: 16, name: "Gym Bag",              sport: "Fitness",   price: 899,  mrp: 1199, rating: 4.4, emoji: "👜", sizes: [],         text: "Roomy duffel with a separate shoe pocket." }
+  ];
+
+  const FREE_DELIVERY_FROM = 1999; // free delivery above this amount
+  const DELIVERY_FEE = 99;
+
+  /* ---------- 2. Things that change while the page is used ---------- */
+  let currentSport = "All";
+  let searchText = "";
+  let sortBy = "featured";
+  let showWishOnly = false;
+  let wishlist = [];             // product ids
+  let couponPercent = 0;         // 10 when PLAY10 is applied
+  let openProduct = null;        // product shown in the details box
+  let chosenSize = "";
+  let cart = loadCart();         // "id|size" -> quantity
+
+  /* ---------- 3. Helper functions ---------- */
+  function byId(id) {
+    return document.getElementById(id);
+  }
+
+  function money(amount) {
+    return "₹" + Math.round(amount).toLocaleString("en-IN");
+  }
+
+  function findProduct(id) {
+    return products.find(function (p) { return p.id === Number(id); });
+  }
+
+  function discountPercent(p) {
+    return Math.round(((p.mrp - p.price) / p.mrp) * 100);
+  }
+
+  function loadCart() {
+    try {
+      return JSON.parse(localStorage.getItem("gameDayCart")) || {};
+    } catch (error) {
+      return {};
+    }
+  }
+
+  function saveCart() {
+    try {
+      localStorage.setItem("gameDayCart", JSON.stringify(cart));
+    } catch (error) {
+      // The shop still works if saving is not allowed
+    }
+  }
+
+  let toastTimer;
+  function showToast(message) {
+    const toast = byId("toast");
+    toast.textContent = message;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.classList.remove("show"); }, 1600);
+  }
+
+  /* ---------- 4. Sale countdown (ends at midnight) ---------- */
+  function updateTimer() {
+    const now = new Date();
+    const midnight = new Date(now);
+    midnight.setHours(24, 0, 0, 0);
+
+    const secondsLeft = Math.floor((midnight - now) / 1000);
+    const h = Math.floor(secondsLeft / 3600);
+    const m = Math.floor((secondsLeft % 3600) / 60);
+    const s = secondsLeft % 60;
+
+    byId("hours").textContent = String(h).padStart(2, "0");
+    byId("minutes").textContent = String(m).padStart(2, "0");
+    byId("seconds").textContent = String(s).padStart(2, "0");
+  }
+  updateTimer();
+  setInterval(updateTimer, 1000);
+
+  /* ---------- 5. Sport tiles ---------- */
+  function drawSports() {
+    const box = byId("sportTiles");
+    box.innerHTML = "";
+
+    sports.forEach(function (sport) {
+      const tile = document.createElement("button");
+      tile.className = "sport" + (sport.name === currentSport && !showWishOnly ? " active" : "");
+      tile.innerHTML = '<span class="emoji">' + sport.emoji + "</span>" + sport.name;
+
+      tile.addEventListener("click", function () {
+        currentSport = sport.name;
+        showWishOnly = false;
+        drawSports();
+        drawProducts();
+      });
+
+      box.appendChild(tile);
+    });
+  }
+
+  /* ---------- 6. Product cards ---------- */
+  function drawProducts() {
+    // Step 1: filter
+    const list = products.filter(function (p) {
+      if (showWishOnly && !wishlist.includes(p.id)) return false;
+      if (!showWishOnly && currentSport !== "All" && p.sport !== currentSport) return false;
+      return p.name.toLowerCase().includes(searchText);
+    });
+
+    // Step 2: sort
+    if (sortBy === "low")      list.sort(function (a, b) { return a.price - b.price; });
+    if (sortBy === "high")     list.sort(function (a, b) { return b.price - a.price; });
+    if (sortBy === "rating")   list.sort(function (a, b) { return b.rating - a.rating; });
+    if (sortBy === "discount") list.sort(function (a, b) { return discountPercent(b) - discountPercent(a); });
+
+    // Step 3: draw
+    const grid = byId("productGrid");
+    const label = showWishOnly ? "wishlist" : currentSport;
+    byId("resultCount").textContent = list.length + " product(s) in " + label;
+
+    if (list.length === 0) {
+      grid.innerHTML = '<p class="empty">No products found here.</p>';
+      return;
+    }
+
+    grid.innerHTML = list.map(function (p) {
+      const off = discountPercent(p);
+      const sale = off > 0 ? '<span class="sale">-' + off + "%</span>" : "";
+      const mrp = off > 0 ? '<span class="mrp">' + money(p.mrp) + "</span>" : "";
+      const wished = wishlist.includes(p.id) ? " on" : "";
+      const buttonText = p.sizes.length > 0 ? "Choose size" : "Add";
+
+      return (
+        '<div class="card" data-id="' + p.id + '">' +
+          sale +
+          '<button class="wish' + wished + '" data-action="wish" aria-label="Add to wishlist">♥</button>' +
+          '<div class="card-pic" data-action="open">' + p.emoji + "</div>" +
+          '<div class="card-body">' +
+            '<div class="card-sport">' + p.sport + "</div>" +
+            '<div class="card-name" data-action="open">' + p.name + "</div>" +
+            '<div class="stars">★ ' + p.rating + " <span>/ 5</span></div>" +
+            '<div class="card-foot">' +
+              '<div class="price">' + money(p.price) + mrp + "</div>" +
+              '<button class="btn small" data-action="add">' + buttonText + "</button>" +
+            "</div>" +
+          "</div>" +
+        "</div>"
+      );
+    }).join("");
+  }
+
+  // One click listener handles every button inside the product grid
+  byId("productGrid").addEventListener("click", function (event) {
+    const target = event.target.closest("[data-action]");
+    if (!target) return;
+
+    const id = Number(target.closest(".card").dataset.id);
+    const product = findProduct(id);
+    const action = target.dataset.action;
+
+    if (action === "wish") toggleWish(id);
+    if (action === "open") openDetails(product);
+    if (action === "add") {
+      if (product.sizes.length > 0) openDetails(product); // size must be chosen first
+      else addToCart(id, "");
+    }
+  });
+
+  byId("searchBox").addEventListener("input", function (event) {
+    searchText = event.target.value.trim().toLowerCase();
+    drawProducts();
+  });
+
+  byId("sortBox").addEventListener("change", function (event) {
+    sortBy = event.target.value;
+    drawProducts();
+  });
+
+  /* ---------- 7. Wishlist ---------- */
+  function toggleWish(id) {
+    if (wishlist.includes(id)) {
+      wishlist = wishlist.filter(function (item) { return item !== id; });
+    } else {
+      wishlist.push(id);
+      showToast("Added to wishlist");
+    }
+    byId("wishCount").textContent = wishlist.length;
+    drawProducts();
+  }
+
+  byId("wishBtn").addEventListener("click", function () {
+    showWishOnly = true;
+    drawSports();
+    drawProducts();
+    byId("shop").scrollIntoView();
+  });
+
+  /* ---------- 8. Product details box ---------- */
+  function openDetails(product) {
+    openProduct = product;
+    chosenSize = "";
+
+    byId("dPic").textContent = product.emoji;
+    byId("dName").textContent = product.name;
+    byId("dStars").innerHTML = "★ " + product.rating + " <span>/ 5 · " + product.sport + "</span>";
+    byId("dText").textContent = product.text;
+    byId("dPrice").textContent = money(product.price);
+
+    // Show size buttons only when the product has sizes
+    const sizeBox = byId("dSizes");
+    sizeBox.innerHTML = "";
+    byId("dSizeArea").style.display = product.sizes.length > 0 ? "block" : "none";
+
+    product.sizes.forEach(function (size) {
+      const button = document.createElement("button");
+      button.className = "size";
+      button.textContent = size;
+      button.addEventListener("click", function () {
+        chosenSize = size;
+        sizeBox.querySelectorAll(".size").forEach(function (b) { b.classList.remove("on"); });
+        button.classList.add("on");
+      });
+      sizeBox.appendChild(button);
+    });
+
+    byId("details").classList.add("show");
+    byId("shade").classList.add("show");
+  }
+
+  byId("dAdd").addEventListener("click", function () {
+    if (openProduct.sizes.length > 0 && chosenSize === "") {
+      showToast("Please choose a size");
+      return;
+    }
+    addToCart(openProduct.id, chosenSize);
+    closeAll();
+  });
+
+  /* ---------- 9. Cart ---------- */
+  function addToCart(id, size) {
+    const key = id + "|" + size;
+    cart[key] = (cart[key] || 0) + 1;
+    saveCart();
+    drawCart();
+    showToast(findProduct(id).name + " added");
+  }
+
+  function changeQuantity(key, change) {
+    cart[key] += change;
+    if (cart[key] <= 0) delete cart[key];
+    saveCart();
+    drawCart();
+  }
+
+  function drawCart() {
+    let count = 0;
+    let subtotal = 0;
+    let html = "";
+
+    Object.keys(cart).forEach(function (key) {
+      const parts = key.split("|");
+      const p = findProduct(parts[0]);
+      if (!p) return;
+
+      const size = parts[1];
+      const quantity = cart[key];
+      count += quantity;
+      subtotal += p.price * quantity;
+
+      html +=
+        '<div class="line">' +
+          '<div class="pic">' + p.emoji + "</div>" +
+          "<div><b>" + p.name + "</b><br><small>" +
+            (size ? "Size " + size + " · " : "") + money(p.price) + " each</small></div>" +
+          '<div class="qty">' +
+            '<button data-key="' + key + '" data-change="-1" aria-label="Decrease">−</button>' +
+            "<span>" + quantity + "</span>" +
+            '<button data-key="' + key + '" data-change="1" aria-label="Increase">+</button>' +
+          "</div>" +
+        "</div>";
+    });
+
+    byId("cartList").innerHTML = html || '<p class="empty">Your cart is empty.</p>';
+
+    // Work out the bill
+    const discount = (subtotal * couponPercent) / 100;
+    const afterDiscount = subtotal - discount;
+    let delivery = 0;
+    if (count > 0 && afterDiscount < FREE_DELIVERY_FROM) delivery = DELIVERY_FEE;
+
+    byId("cartCount").textContent = count;
+    byId("sumSubtotal").textContent = money(subtotal);
+    byId("sumDiscount").textContent = "− " + money(discount);
+    byId("sumDelivery").textContent = delivery === 0 ? "FREE" : money(delivery);
+    byId("sumTotal").textContent = money(afterDiscount + delivery);
+    byId("orderBtn").disabled = count === 0;
+
+    // Free delivery progress bar
+    const progress = Math.min(100, (afterDiscount / FREE_DELIVERY_FROM) * 100);
+    byId("deliveryBar").style.width = progress + "%";
+
+    if (count === 0) {
+      byId("deliveryText").textContent = "Free delivery on orders above " + money(FREE_DELIVERY_FROM);
+    } else if (delivery === 0) {
+      byId("deliveryText").textContent = "🎉 You have unlocked free delivery!";
+    } else {
+      byId("deliveryText").textContent = "Add " + money(FREE_DELIVERY_FROM - afterDiscount) + " more for free delivery";
+    }
+  }
+
+  byId("cartList").addEventListener("click", function (event) {
+    const button = event.target.closest("button[data-change]");
+    if (!button) return;
+    changeQuantity(button.dataset.key, Number(button.dataset.change));
+  });
+
+  function closeAll() {
+    ["cart", "details", "done", "shade"].forEach(function (id) {
+      byId(id).classList.remove("show");
+    });
+  }
+
+  byId("cartBtn").addEventListener("click", function () {
+    byId("cart").classList.add("show");
+    byId("shade").classList.add("show");
+  });
+  byId("closeCart").addEventListener("click", closeAll);
+  byId("closeDetails").addEventListener("click", closeAll);
+  byId("shade").addEventListener("click", closeAll);
+
+  /* ---------- 10. Coupon ---------- */
+  byId("couponBtn").addEventListener("click", function () {
+    const code = byId("couponBox").value.trim().toUpperCase();
+    const message = byId("couponMsg");
+
+    if (code === "PLAY10") {
+      couponPercent = 10;
+      message.textContent = "Coupon applied: 10% off";
+      message.style.color = "var(--lime)";
+    } else {
+      couponPercent = 0;
+      message.textContent = "Invalid code. Try PLAY10.";
+      message.style.color = "var(--red)";
+    }
+    drawCart();
+  });
+
+  /* ---------- 11. Demo order ---------- */
+  byId("orderBtn").addEventListener("click", function () {
+    byId("doneText").textContent =
+      byId("cartCount").textContent + " item(s), total " + byId("sumTotal").textContent +
+      ". This is a demo, so nothing was charged or shipped.";
+
+    // Empty the cart and reset the coupon
+    cart = {};
+    couponPercent = 0;
+    byId("couponBox").value = "";
+    byId("couponMsg").textContent = "";
+    saveCart();
+    drawCart();
+
+    byId("cart").classList.remove("show");
+    byId("done").classList.add("show");
+  });
+
+  byId("closeDone").addEventListener("click", closeAll);
+
+  /* ---------- 12. Start the page ---------- */
+  drawSports();
+  drawProducts();
+  drawCart();
+</script>
+</body>
+</html>
